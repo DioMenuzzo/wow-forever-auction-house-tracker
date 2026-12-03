@@ -1,0 +1,15 @@
+# segredos — NUNCA subir
+.env
+
+# banco de dados local (dados da Blizzard não podem ser redistribuídos)
+data/
+*.sqlite
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+frontend/node_modules/
+*.tsbuildinfo

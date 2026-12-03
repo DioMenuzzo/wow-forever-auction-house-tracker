@@ -100,8 +100,7 @@ têm dois efeitos:
   o coletor não consegue saber quais leilões foram vendidos e quais expiraram, então ele pula esse
   intervalo. Os mais vendidos e o ouro movimentado vão refletir só as horas em que o app estava rodando.
 
-Para ter dados contínuos, deixe o coletor num computador que fique sempre ligado, como um PC de casa.
-Se for usar um computador do trabalho, confira se é permitido deixar um programa rodando em segundo plano.
+Para ter dados contínuos, deixe o coletor num computador que fique sempre ligado.
 
 ---
 

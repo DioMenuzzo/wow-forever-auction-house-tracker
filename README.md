@@ -100,8 +100,7 @@ have two effects:
   collector can't tell which auctions sold and which expired, so it skips that interval. Best sellers
   and gold traded will only reflect the hours the app was running.
 
-For continuous data, run the collector on a computer that stays on, such as a home PC. If you use a
-work computer, check whether you're allowed to leave a program running in the background.
+For continuous data, run the collector on a computer that stays on.
 
 ---
 

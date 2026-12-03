@@ -1,17 +1,18 @@
-# AH Forever — WoW: Forever Auction House Dashboard
+# AH Forever: WoW Forever Auction House Dashboard
 
 🇧🇷 [Leia em português](README.pt-BR.md)
 
-A local dashboard for the **World of Warcraft: Forever** auction house. It collects listings from
-Blizzard's official API, keeps the price history in a local SQLite database and shows:
+AH Forever tracks the **World of Warcraft: Forever** auction house on your own computer. It collects
+listings from Blizzard's official API, keeps the price history in a local database and shows it in a
+dashboard with four views:
 
-- **Movers** — items that rose or fell the most in the last 24h, plus total gold traded
-- **Item** — price history (lowest and median), quantity listed and estimated sales per day
-- **Best sellers** — ranking by units sold or by gold traded
-- **Valuation** — current price vs. the period average: what's cheap to buy and what's pricey to sell
+- **Movers:** the items that rose or fell the most in the last 24 hours, plus the total gold traded
+- **Item:** price history (lowest and median), quantity listed and estimated sales per day
+- **Best sellers:** ranking by units sold or by gold traded
+- **Valuation:** current price against the period average, so you can spot what's cheap to buy and what's worth selling
 
-The front end is **React + TypeScript** (Vite + Recharts): dark theme, item icons, names in the
-game's quality colors, sortable tables, search with suggestions, and an **English / Portuguese** toggle.
+The dashboard is built with React and TypeScript. It has a dark theme, item icons, names in the game's
+quality colors, sortable tables, search with suggestions and an English/Portuguese switch.
 Click any item in a table or chart to open its history.
 
 ![Movers](docs/movers.png)
@@ -20,96 +21,89 @@ Click any item in a table or chart to open its history.
 |---|---|
 | ![Item](docs/item.png) | ![Valuation](docs/valuation.png) |
 
-> Screenshots use the built-in demo data (`demo_data.py`), not real market prices.
+<sub>Screenshots use the built-in demo data, not real market prices.</sub>
+
+## Credits
+
+The idea for this project came from **SoftwareWithNick** and his video
+[Your First Data Project: Pull Real WoW Data With Python](https://www.youtube.com/watch?v=71qHjolZFqc).
+If you want to learn how to work with the WoW API from scratch, check out his channel:
+[youtube.com/@softwarewithnick](https://www.youtube.com/@softwarewithnick).
 
 ---
 
-## Quick start
+## Getting started
 
-### 1. Requirements
+### 1. Install Python
 
-- **Python 3.10+** — on Windows, tick **"Add python.exe to PATH"** in the installer
-- Node.js is **not** needed to run the dashboard: the front end ships pre-built in `frontend/dist`
+You need **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/).
+On Windows, tick **"Add python.exe to PATH"** on the first screen of the installer.
+
+Node.js is not needed to use the app, because the dashboard ships already built.
 
 ### 2. Download and install
 
-Click **Code → Download ZIP** on this page (or `git clone` the repository), extract it, open a
-terminal in the folder and run:
+Click **Code → Download ZIP** on this page (or `git clone` the repository) and extract it.
+Then install the Python libraries:
 
-```bash
-# Windows
-py -m pip install -r requirements.txt
+- **Windows:** double-click `instalar.bat`
+- **macOS / Linux:** open a terminal in the folder and run `python3 -m pip install -r requirements.txt`
 
-# macOS / Linux
-python3 -m pip install -r requirements.txt
-```
+### 3. Open the app
 
-On Windows you can also double-click `instalar.bat`.
+- **Windows:** double-click `AH Forever.bat`
+- **macOS / Linux:** `python3 launcher.pyw`
 
-### 3. Try it with demo data (optional, no credentials needed)
+A small control window opens. It starts the dashboard server and the data collector in the background,
+shows what they're doing, and has an **Open dashboard** button. Closing the window shuts everything down.
+On Windows you can also click **Create desktop shortcut** to get an icon on your desktop.
 
-```bash
-py demo_data.py        # macOS/Linux: python3 demo_data.py
-py api.py --demo       # macOS/Linux: python3 api.py --demo
-```
+![Launcher](docs/launcher.png)
 
-Open http://localhost:8000 — it shows 7 days of simulated auctions. On Windows: `demo.bat`.
+Want to look around before setting anything up? Tick **Use demo data** to load seven days of simulated auctions.
 
-### 4. Get Blizzard API credentials (free)
+### 4. Add your Blizzard API credentials (free)
 
-1. Go to https://develop.battle.net/access/clients and log in with your Battle.net account
-2. **Create Client** — pick a unique name, set *Redirect URLs* to `http://localhost`
-3. Copy the **Client ID** and **Client Secret**
-4. Create your `.env` from the template and paste both values:
-
-```bash
-copy .env.example .env      # macOS/Linux: cp .env.example .env
-```
+1. Go to [develop.battle.net/access/clients](https://develop.battle.net/access/clients) and log in with your Battle.net account
+2. Click **Create Client**, choose a unique name and set *Redirect URLs* to `http://localhost`
+3. Copy the **Client ID** and the **Client Secret**
+4. In the app, click **Edit .env**, paste both values and save:
 
 ```ini
 BLIZZARD_CLIENT_ID=your-client-id
 BLIZZARD_CLIENT_SECRET=your-client-secret
 ```
 
-> ⚠️ **Never commit `.env`.** It is already listed in `.gitignore`. If your secret ever leaks,
+5. Click **Start** on the data collector card (or just reopen the app).
+
+> ⚠️ **Never upload your `.env` file.** It's already in `.gitignore`. If your secret ever leaks,
 > generate a new one on the Battle.net developer portal.
 
-The default config tracks **Americas · Normal · Alliance (house 111)** and **Blackwater Normal (117)**.
-See [Auction houses](#auction-houses) to track others.
+> 💡 If the portal shows **500 INTERNAL_SERVER_ERROR** when you create the client, the problem is on
+> Blizzard's side. Fill in the Redirect URL, try a more unique name, or try again later.
 
-### 5. Collect real data
+### 5. Let it run
 
-```bash
-py collector.py --houses    # checks the API and lists the auction houses
-py collector.py --loop      # keeps collecting every 20 min — leave it running
-```
+Blizzard refreshes the auction house about once an hour, and the collector checks every 20 minutes.
+The first run also downloads every item's name and icon, which takes a few minutes.
 
-On Windows: `coletar.bat`. Blizzard refreshes the auction house roughly once an hour; the collector
-skips snapshots it already has. The first run also fetches every item's name and icon (a few minutes).
-
-**The longer it runs, the better the charts:** prices show up right away, estimated sales after the
-second snapshot (~1h), and 24h movers after about a day.
-
-### 6. Open the dashboard
-
-```bash
-py api.py                   # then open http://localhost:8000
-```
-
-On Windows: `abrir_painel.bat`. Interactive API docs: http://localhost:8000/docs
+The longer it runs, the more the dashboard shows. Prices appear right away, estimated sales after the
+second snapshot (about an hour) and the 24h movers after about a day.
 
 ---
 
-## Configuration (`.env`)
+## Settings (`.env`)
 
-| Variable | Default | Meaning |
+| Variable | Default | What it does |
 |---|---|---|
-| `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` | — | your API credentials |
+| `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET` | | your API credentials |
 | `REGION` | `us` | `us` (Americas) or `eu` |
 | `LOCALE` | `en_US` | language of item names (`pt_BR`, `es_MX`, …) |
-| `RULESET_ID` | `2` | 1 PvP · 2 Normal · 3 RP · 4 Hardcore · 15 RP PvP |
-| `HOUSE_IDS` | `111,117` | auction houses to track, comma-separated |
-| `POLL_MINUTES` | `20` | minutes between checks in `--loop` mode |
+| `RULESET_ID` | `2` | 1 PvP, 2 Normal, 3 RP, 4 Hardcore, 15 RP PvP |
+| `HOUSE_IDS` | `111,117` | auction houses to track, separated by commas |
+| `POLL_MINUTES` | `20` | minutes between checks |
+
+By default the app tracks the **Alliance** and **Blackwater** houses of **Normal** mode in the Americas.
 
 ### Auction houses
 
@@ -121,87 +115,97 @@ On Windows: `abrir_painel.bat`. Interactive API docs: http://localhost:8000/docs
 
 ### Languages
 
-- **Interface:** PT | EN toggle in the top-right corner (saved in the browser). All strings live in
-  `frontend/src/i18n.tsx` — copy the `en` block to add another language.
-- **Item names:** come from Blizzard in the `LOCALE` language. If you change it later, clear the item
-  cache so names are fetched again (price history is kept):
+The **EN/PT** buttons in the app and in the dashboard switch the interface language, and the choice is
+remembered. All dashboard text lives in `frontend/src/i18n.tsx`, so adding another language means
+copying the `en` block and translating it.
 
-  ```bash
-  py -c "import sqlite3; c=sqlite3.connect('data/auctions.sqlite'); c.execute('DELETE FROM items'); c.commit()"
-  ```
+Item names come from Blizzard in the `LOCALE` language. If you change it later, clear the item cache so
+names are downloaded again (your price history stays):
+
+```bash
+py -c "import sqlite3; c=sqlite3.connect('data/auctions.sqlite'); c.execute('DELETE FROM items'); c.commit()"
+```
+
+### Running without the launcher
+
+Everything the control window does can also be done from a terminal (use `python3` instead of `py` on macOS/Linux):
+
+```bash
+py collector.py --houses    # check the API connection and list auction houses
+py collector.py --loop      # collect continuously
+py api.py                   # start the dashboard at http://localhost:8000
+py demo_data.py             # create demo data
+py api.py --demo            # start the dashboard with demo data
+```
 
 ---
 
 ## How it works
 
 ```
-Blizzard API ──► collector.py ──► data/auctions.sqlite ──► api.py (FastAPI) ──► React front end
+Blizzard API  →  collector.py  →  data/auctions.sqlite  →  api.py (FastAPI)  →  React dashboard
 ```
 
 | File | Role |
 |---|---|
-| `blizzard.py` | OAuth login and Blizzard API calls |
-| `collector.py` | downloads auctions, summarizes prices per item, estimates sales |
-| `db.py` | SQLite schema |
-| `api.py` | local JSON API (`/api/houses`, `/api/summary`, `/api/items/{id}`); serves the built front end |
-| `demo_data.py` | generates fake data for testing |
-| `frontend/src/App.tsx` | layout, filters, KPIs and tabs |
-| `frontend/src/tabs/` | one screen per tab: `Movers`, `ItemView`, `TopSellers`, `Valuation` |
-| `frontend/src/components/` | `ItemName` (icon + quality color), `DataTable` (sortable), `ChartTooltip` |
-| `frontend/src/api.ts` | TypeScript types and API calls |
-| `frontend/src/format.ts` | gold (g/s/c), percentage and date formatting |
-| `frontend/src/i18n.tsx` | English / Portuguese strings |
+| `launcher.pyw` | the control window (Tkinter, part of Python) |
+| `blizzard.py` | Battle.net login and API calls |
+| `collector.py` | downloads auctions, summarizes prices per item and estimates sales |
+| `db.py` | database structure (SQLite) |
+| `api.py` | local JSON API that also serves the dashboard; docs at http://localhost:8000/docs |
+| `demo_data.py` | creates fake data for testing |
+| `frontend/src/` | the React + TypeScript dashboard (`tabs/` has one file per view) |
 
-**Why a collector?** Blizzard's API only returns a snapshot of the auctions listed *right now*.
-History exists only because the collector saves a summary of each snapshot.
+**Why a collector?** Blizzard's API only returns the auctions listed right now, with no history.
+The history in this app exists because the collector saves a summary of every snapshot.
 
-**Per-item summary.** For every snapshot the collector stores the lowest price, the 25th percentile,
-the quantity-weighted median and mean, and total quantity — not every auction, which keeps the
-database small.
+**What gets saved.** For each item in each snapshot, the collector stores the lowest price, the median
+and the average (weighted by quantity) and the total quantity listed. Individual auctions aren't kept,
+which keeps the database small.
 
-**Estimated sales.** The API doesn't report sales. The collector compares each snapshot with the
-previous one: an auction that disappeared while it was not about to expire (`time_left` other than
-`SHORT`) counts as sold, and a commodity whose quantity dropped counts the difference. Cancelled
-auctions are counted too, so treat these numbers as a trend, not an exact figure.
+**Estimated sales.** The API doesn't say what sold. The collector compares each snapshot with the
+previous one. An auction that disappeared while it still had time left counts as sold, and when a
+commodity's quantity drops, the difference counts as sold. Cancelled auctions are counted too, so read
+these numbers as a trend rather than an exact figure.
 
-### Blizzard endpoints used
+### Blizzard endpoints
 
-WoW: Forever has no realms — auction houses belong to **rulesets**, under the
-`dynamic-forever-{region}` namespace.
+WoW Forever has no realms. Auction houses belong to **rulesets**, under the `dynamic-forever-{region}` namespace.
 
-- `GET /data/wow/ruleset/{ruleset}/auctions/` — auction house index (the trailing slash is required)
-- `GET /data/wow/ruleset/{ruleset}/auctions/{house}` — item auctions
-- `GET /data/wow/ruleset/{ruleset}/auctions/{house}/commodities` — commodities (herbs, ore, cloth…)
-- `GET /data/wow/item/{id}` and `/data/wow/media/item/{id}` — name and icon
-  (`static-forever-{region}`, falling back to Classic Era and retail namespaces)
+- `GET /data/wow/ruleset/{ruleset}/auctions/` lists the auction houses (the trailing slash is required)
+- `GET /data/wow/ruleset/{ruleset}/auctions/{house}` returns item auctions
+- `GET /data/wow/ruleset/{ruleset}/auctions/{house}/commodities` returns commodities such as herbs, ore and cloth
+- `GET /data/wow/item/{id}` and `/data/wow/media/item/{id}` return names and icons from `static-forever-{region}`,
+  with the Classic Era and retail namespaces as a fallback
 
-### Known quirks
+### Good to know
 
-- The Forever API is **not officially documented**; these endpoints were mapped by the community
-  and may change. If something breaks, `blizzard.py` is the place to fix it.
-- Every ruleset returns the same 15 houses, so the collector queries one ruleset and picks houses by ID.
-- Many items are still missing from `static-forever`; those fall back to other namespaces or show as "Item 12345".
+- The Forever API isn't officially documented. These endpoints were mapped by the community and may
+  change. If something breaks, `blizzard.py` is the place to look.
+- Every ruleset returns the same 15 auction houses, so the collector queries one ruleset and picks houses by ID.
+- Many items are still missing from the Forever item database. Their names come from another namespace
+  or show up as "Item 12345".
 
 ---
 
-## Editing the front end
+## Changing the dashboard
 
-Requires **Node.js 20+**.
+You'll need **Node.js 20 or newer**.
 
 ```bash
 cd frontend
 npm install
-npm run dev       # http://localhost:5173 with hot reload
+npm run dev       # http://localhost:5173, reloads on every change
 ```
 
-Keep `py api.py` running in another terminal — Vite proxies `/api` calls to port 8000.
-When you're done, `npm run build` regenerates `frontend/dist`, which `api.py` serves.
+Keep `py api.py` running in another terminal, since the development server forwards `/api` requests to it.
+When you're done, `npm run build` updates `frontend/dist`, which is what the app serves.
 
 ---
 
 ## Disclaimer
 
-This is an independent fan project, not affiliated with or endorsed by Blizzard Entertainment.
-World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of
-Blizzard Entertainment, Inc. Auction data comes from the Blizzard Battle.net API and is subject to the
-Blizzard Developer API Terms of Use; the collected database is kept locally and is not part of this repository.
+This is an independent fan project. It isn't affiliated with or endorsed by Blizzard Entertainment.
+World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard
+Entertainment, Inc. Auction data comes from the Blizzard Battle.net API and is subject to the Blizzard
+Developer API Terms of Use. The data you collect stays on your computer and is not part of this repository.

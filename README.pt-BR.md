@@ -1,17 +1,18 @@
-# AH Forever — Painel da casa de leilões do WoW: Forever
+# AH Forever: painel da casa de leilões do WoW Forever
 
 🇺🇸 [Read in English](README.md)
 
-Um painel local para a **casa de leilões do World of Warcraft: Forever**. Ele coleta os leilões pela
-API oficial da Blizzard, guarda o histórico de preços num banco SQLite local e mostra:
+O AH Forever acompanha a casa de leilões do **World of Warcraft: Forever** no seu próprio computador.
+Ele coleta os anúncios pela API oficial da Blizzard, guarda o histórico de preços num banco local e
+mostra tudo num painel com quatro visões:
 
-- **Altas e baixas** — itens que mais subiram ou caíram nas últimas 24h e o total de ouro movimentado
-- **Item** — histórico de preço (menor e mediano), quantidade à venda e vendas estimadas por dia
-- **Mais vendidos** — ranking por unidades vendidas ou por ouro movimentado
-- **Valuação** — preço atual vs. média do período: o que está barato para comprar e caro para vender
+- **Altas e baixas:** os itens que mais subiram ou caíram nas últimas 24 horas e o total de ouro movimentado
+- **Item:** histórico de preço (menor e mediano), quantidade à venda e vendas estimadas por dia
+- **Mais vendidos:** ranking por unidades vendidas ou por ouro movimentado
+- **Valuação:** preço atual comparado com a média do período, para achar o que está barato para comprar e o que vale vender
 
-O front-end é **React + TypeScript** (Vite + Recharts): tema escuro, ícones dos itens, nomes na cor de
-qualidade do jogo, tabelas ordenáveis, busca com sugestões e botão **português / inglês**.
+O painel é feito em React e TypeScript. Tem tema escuro, ícones dos itens, nomes na cor de qualidade do
+jogo, tabelas ordenáveis, busca com sugestões e botão para trocar entre português e inglês.
 Clique em qualquer item numa tabela ou gráfico para abrir o histórico dele.
 
 ![Altas e baixas](docs/movers.png)
@@ -20,99 +21,89 @@ Clique em qualquer item numa tabela ou gráfico para abrir o histórico dele.
 |---|---|
 | ![Item](docs/item.png) | ![Valuação](docs/valuation.png) |
 
-> Os prints usam os dados de demonstração (`demo_data.py`), não preços reais do mercado.
+<sub>Os prints usam os dados de demonstração, não preços reais do mercado.</sub>
+
+## Créditos
+
+A ideia deste projeto veio do **SoftwareWithNick** e do vídeo
+[Your First Data Project: Pull Real WoW Data With Python](https://www.youtube.com/watch?v=71qHjolZFqc).
+Se você quer aprender a trabalhar com a API do WoW desde o começo, vale conhecer o canal dele:
+[youtube.com/@softwarewithnick](https://www.youtube.com/@softwarewithnick).
 
 ---
 
 ## Começando
 
-### 1. Requisitos
+### 1. Instale o Python
 
-- **Python 3.10 ou mais novo** — no Windows, marque **"Add python.exe to PATH"** no instalador
-- **Não** precisa de Node.js para usar o painel: o front já vem compilado em `frontend/dist`
+Você precisa do **Python 3.10 ou mais novo**, em [python.org](https://www.python.org/downloads/).
+No Windows, marque **"Add python.exe to PATH"** na primeira tela do instalador.
 
-### 2. Baixar e instalar
+Não precisa de Node.js para usar o app, porque o painel já vem pronto.
 
-Clique em **Code → Download ZIP** nesta página (ou faça `git clone` do repositório), extraia, abra um
-terminal na pasta e rode:
+### 2. Baixe e instale
 
-```bash
-# Windows
-py -m pip install -r requirements.txt
+Clique em **Code → Download ZIP** nesta página (ou faça `git clone` do repositório) e extraia.
+Depois instale as bibliotecas do Python:
 
-# macOS / Linux
-python3 -m pip install -r requirements.txt
-```
+- **Windows:** dois cliques em `instalar.bat`
+- **macOS / Linux:** abra um terminal na pasta e rode `python3 -m pip install -r requirements.txt`
 
-No Windows, também dá para dar dois cliques em `instalar.bat`.
+### 3. Abra o app
 
-### 3. Testar com dados de demonstração (opcional, sem credenciais)
+- **Windows:** dois cliques em `AH Forever.bat`
+- **macOS / Linux:** `python3 launcher.pyw`
 
-```bash
-py demo_data.py        # macOS/Linux: python3 demo_data.py
-py api.py --demo       # macOS/Linux: python3 api.py --demo
-```
+Abre uma janelinha de controle. Ela liga o servidor do painel e o coletor de dados em segundo plano,
+mostra o que eles estão fazendo e tem um botão **Abrir painel**. Ao fechar a janela, tudo é desligado.
+No Windows, o botão **Criar atalho na área de trabalho** coloca um ícone na sua área de trabalho.
 
-Abra http://localhost:8000 — são 7 dias de leilões simulados. No Windows: `demo.bat`.
+![Janela de controle](docs/launcher.png)
 
-### 4. Pegar as credenciais da API da Blizzard (grátis)
+Quer conhecer antes de configurar? Marque **Usar dados de demonstração** para carregar sete dias de leilões simulados.
 
-1. Entre em https://develop.battle.net/access/clients com sua conta Battle.net
-2. **Create Client** — escolha um nome único e coloque `http://localhost` em *Redirect URLs*
+### 4. Coloque suas credenciais da API da Blizzard (grátis)
+
+1. Entre em [develop.battle.net/access/clients](https://develop.battle.net/access/clients) com sua conta Battle.net
+2. Clique em **Create Client**, escolha um nome único e coloque `http://localhost` em *Redirect URLs*
 3. Copie o **Client ID** e o **Client Secret**
-4. Crie o seu `.env` a partir do modelo e cole os dois valores:
-
-```bash
-copy .env.example .env      # macOS/Linux: cp .env.example .env
-```
+4. No app, clique em **Editar .env**, cole os dois valores e salve:
 
 ```ini
 BLIZZARD_CLIENT_ID=seu-client-id
 BLIZZARD_CLIENT_SECRET=seu-client-secret
 ```
 
-> ⚠️ **Nunca envie o `.env` para o GitHub.** Ele já está no `.gitignore`. Se o seu secret vazar,
+5. Clique em **Ligar** no cartão do coletor de dados (ou só abra o app de novo).
+
+> ⚠️ **Nunca envie o seu `.env` para o GitHub.** Ele já está no `.gitignore`. Se o seu secret vazar,
 > gere um novo no portal de desenvolvedores da Battle.net.
 
-> 💡 Se aparecer **500 INTERNAL_SERVER_ERROR** ao criar o cliente, é instabilidade do site da Blizzard:
-> preencha o Redirect URL, use um nome mais único e tente de novo mais tarde.
+> 💡 Se o portal mostrar **500 INTERNAL_SERVER_ERROR** ao criar o cliente, o problema é do lado da
+> Blizzard. Preencha o Redirect URL, tente um nome mais único ou tente de novo mais tarde.
 
-A configuração padrão acompanha **Américas · Normal · Aliança (casa 111)** e **Blackwater Normal (117)**.
-Veja [Casas de leilão](#casas-de-leilão) para acompanhar outras.
+### 5. Deixe rodando
 
-### 5. Coletar dados reais
+A Blizzard atualiza a casa de leilões mais ou menos uma vez por hora, e o coletor verifica a cada 20 minutos.
+Na primeira vez ele também baixa o nome e o ícone de cada item, o que leva alguns minutos.
 
-```bash
-py collector.py --houses    # confere a API e lista as casas de leilão
-py collector.py --loop      # coleta a cada 20 min — deixe rodando
-```
-
-No Windows: `coletar.bat`. A Blizzard atualiza a casa de leilões mais ou menos uma vez por hora; o coletor
-ignora coletas que já tem. Na primeira vez ele também busca nome e ícone de cada item (alguns minutos).
-
-**Quanto mais tempo ligado, melhores os gráficos:** os preços aparecem na hora, as vendas estimadas
-depois da segunda coleta (~1h) e as altas e baixas de 24h depois de cerca de um dia.
-
-### 6. Abrir o painel
-
-```bash
-py api.py                   # depois abra http://localhost:8000
-```
-
-No Windows: `abrir_painel.bat`. Documentação interativa da API: http://localhost:8000/docs
+Quanto mais tempo ligado, mais o painel mostra. Os preços aparecem na hora, as vendas estimadas depois
+da segunda coleta (cerca de uma hora) e as altas e baixas de 24h depois de mais ou menos um dia.
 
 ---
 
-## Configuração (`.env`)
+## Configurações (`.env`)
 
-| Variável | Padrão | Significado |
+| Variável | Padrão | O que faz |
 |---|---|---|
-| `BLIZZARD_CLIENT_ID` / `BLIZZARD_CLIENT_SECRET` | — | suas credenciais da API |
+| `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET` | | suas credenciais da API |
 | `REGION` | `us` | `us` (Américas) ou `eu` |
 | `LOCALE` | `en_US` | idioma dos nomes dos itens (`pt_BR`, `es_MX`, …) |
-| `RULESET_ID` | `2` | 1 PvP · 2 Normal · 3 RP · 4 Hardcore · 15 RP PvP |
+| `RULESET_ID` | `2` | 1 PvP, 2 Normal, 3 RP, 4 Hardcore, 15 RP PvP |
 | `HOUSE_IDS` | `111,117` | casas de leilão acompanhadas, separadas por vírgula |
-| `POLL_MINUTES` | `20` | minutos entre verificações no modo `--loop` |
+| `POLL_MINUTES` | `20` | minutos entre cada verificação |
+
+Por padrão o app acompanha as casas da **Aliança** e da **Blackwater** do modo **Normal** nas Américas.
 
 ### Casas de leilão
 
@@ -124,71 +115,81 @@ No Windows: `abrir_painel.bat`. Documentação interativa da API: http://localho
 
 ### Idiomas
 
-- **Interface:** botão PT | EN no canto superior direito (a escolha fica salva no navegador). Todos os
-  textos ficam em `frontend/src/i18n.tsx` — copie o bloco `en` para adicionar outro idioma.
-- **Nomes dos itens:** vêm da Blizzard no idioma de `LOCALE`. Se trocar depois, limpe o cache de itens
-  para os nomes serem buscados de novo (o histórico de preços continua):
+Os botões **PT/EN** no app e no painel trocam o idioma da interface, e a escolha fica salva. Todos os
+textos do painel ficam em `frontend/src/i18n.tsx`; para acrescentar outro idioma, basta copiar o bloco
+`en` e traduzir.
 
-  ```bash
-  py -c "import sqlite3; c=sqlite3.connect('data/auctions.sqlite'); c.execute('DELETE FROM items'); c.commit()"
-  ```
+Os nomes dos itens vêm da Blizzard no idioma de `LOCALE`. Se você trocar depois, limpe o cache de itens
+para os nomes serem baixados de novo (o histórico de preços continua):
+
+```bash
+py -c "import sqlite3; c=sqlite3.connect('data/auctions.sqlite'); c.execute('DELETE FROM items'); c.commit()"
+```
+
+### Usando sem a janela de controle
+
+Tudo o que a janela faz também pode ser feito pelo terminal (no macOS/Linux, use `python3` no lugar de `py`):
+
+```bash
+py collector.py --houses    # testa a conexão com a API e lista as casas de leilão
+py collector.py --loop      # coleta sem parar
+py api.py                   # abre o painel em http://localhost:8000
+py demo_data.py             # cria os dados de demonstração
+py api.py --demo            # abre o painel com os dados de demonstração
+```
 
 ---
 
 ## Como funciona
 
 ```
-API da Blizzard ──► collector.py ──► data/auctions.sqlite ──► api.py (FastAPI) ──► front-end React
+API da Blizzard  →  collector.py  →  data/auctions.sqlite  →  api.py (FastAPI)  →  painel em React
 ```
 
 | Arquivo | Função |
 |---|---|
-| `blizzard.py` | login OAuth e chamadas à API da Blizzard |
+| `launcher.pyw` | a janela de controle (Tkinter, que já vem com o Python) |
+| `blizzard.py` | login na Battle.net e chamadas à API |
 | `collector.py` | baixa os leilões, resume os preços por item e estima as vendas |
-| `db.py` | estrutura do banco SQLite |
-| `api.py` | API local em JSON (`/api/houses`, `/api/summary`, `/api/items/{id}`); serve o front compilado |
-| `demo_data.py` | gera dados falsos para teste |
-| `frontend/src/App.tsx` | layout, filtros, indicadores e abas |
-| `frontend/src/tabs/` | uma tela por aba: `Movers`, `ItemView`, `TopSellers`, `Valuation` |
-| `frontend/src/components/` | `ItemName` (ícone + cor da qualidade), `DataTable` (ordenável), `ChartTooltip` |
-| `frontend/src/api.ts` | tipos TypeScript e chamadas à API |
-| `frontend/src/format.ts` | formatação de ouro (g/s/c), porcentagem e datas |
-| `frontend/src/i18n.tsx` | textos em inglês e português |
+| `db.py` | estrutura do banco de dados (SQLite) |
+| `api.py` | API local em JSON que também entrega o painel; documentação em http://localhost:8000/docs |
+| `demo_data.py` | cria dados falsos para teste |
+| `frontend/src/` | o painel em React + TypeScript (`tabs/` tem um arquivo por visão) |
 
-**Por que um coletor?** A API da Blizzard só devolve uma "foto" dos leilões ativos *agora*.
-O histórico só existe porque o coletor guarda um resumo de cada foto.
+**Por que um coletor?** A API da Blizzard só devolve os leilões que estão anunciados agora, sem histórico.
+O histórico deste app existe porque o coletor guarda um resumo de cada coleta.
 
-**Resumo por item.** Em cada coleta são guardados o menor preço, o percentil 25, a mediana e a média
-ponderadas pela quantidade e a quantidade total — não cada leilão, o que mantém o banco pequeno.
+**O que é guardado.** Para cada item, em cada coleta, ficam salvos o menor preço, a mediana e a média
+(ponderadas pela quantidade) e a quantidade total à venda. Os leilões individuais não são guardados, o
+que mantém o banco pequeno.
 
-**Vendas estimadas.** A API não informa vendas. O coletor compara cada coleta com a anterior: um leilão
-que sumiu sem estar perto de expirar (`time_left` diferente de `SHORT`) conta como vendido, e uma
-commodity com quantidade menor conta a diferença. Leilões cancelados também entram, então trate os
-números como tendência, não como valor exato.
+**Vendas estimadas.** A API não informa o que foi vendido. O coletor compara cada coleta com a anterior.
+Um leilão que sumiu enquanto ainda tinha tempo sobrando conta como vendido, e quando a quantidade de uma
+commodity cai, a diferença conta como vendida. Leilões cancelados também entram na conta, então leia
+esses números como tendência e não como valor exato.
 
-### Endpoints da Blizzard usados
+### Endpoints da Blizzard
 
-O WoW: Forever não tem realms — as casas de leilão pertencem a **rulesets**, no namespace
-`dynamic-forever-{região}`.
+O WoW Forever não tem realms. As casas de leilão pertencem a **rulesets**, no namespace `dynamic-forever-{região}`.
 
-- `GET /data/wow/ruleset/{ruleset}/auctions/` — índice das casas (a barra final é obrigatória)
-- `GET /data/wow/ruleset/{ruleset}/auctions/{casa}` — leilões de itens
-- `GET /data/wow/ruleset/{ruleset}/auctions/{casa}/commodities` — commodities (ervas, minérios, tecidos…)
-- `GET /data/wow/item/{id}` e `/data/wow/media/item/{id}` — nome e ícone
-  (`static-forever-{região}`, com reserva nos namespaces do Classic Era e do retail)
+- `GET /data/wow/ruleset/{ruleset}/auctions/` lista as casas de leilão (a barra no final é obrigatória)
+- `GET /data/wow/ruleset/{ruleset}/auctions/{casa}` traz os leilões de itens
+- `GET /data/wow/ruleset/{ruleset}/auctions/{casa}/commodities` traz as commodities, como ervas, minérios e tecidos
+- `GET /data/wow/item/{id}` e `/data/wow/media/item/{id}` trazem nomes e ícones de `static-forever-{região}`,
+  usando os namespaces do Classic Era e do retail como reserva
 
-### Particularidades conhecidas
+### Bom saber
 
-- A API do Forever **não tem documentação oficial**; os endpoints foram mapeados pela comunidade e
-  podem mudar. Se algo quebrar, o ponto a ajustar é o `blizzard.py`.
-- Todas as rulesets retornam as mesmas 15 casas; por isso o coletor consulta uma ruleset e escolhe as casas pelo ID.
-- Muitos itens ainda não existem em `static-forever`; nesses casos o nome vem de outro namespace ou aparece como "Item 12345".
+- A API do Forever não tem documentação oficial. Esses endpoints foram mapeados pela comunidade e podem
+  mudar. Se algo parar de funcionar, o lugar para olhar é o `blizzard.py`.
+- Todas as rulesets devolvem as mesmas 15 casas de leilão, então o coletor consulta uma ruleset só e escolhe as casas pelo número.
+- Muitos itens ainda não existem na base de itens do Forever. O nome deles vem de outro namespace ou aparece como "Item 12345".
 
 ---
 
-## Editando o front-end
+## Alterando o painel
 
-Precisa do **Node.js 20 ou mais novo**.
+Você vai precisar do **Node.js 20 ou mais novo**.
 
 ```bash
 cd frontend
@@ -196,15 +197,15 @@ npm install
 npm run dev       # http://localhost:5173, recarrega a cada alteração
 ```
 
-Deixe `py api.py` rodando em outro terminal — o Vite repassa as chamadas `/api` para a porta 8000.
-Quando terminar, `npm run build` gera de novo a pasta `frontend/dist`, que o `api.py` serve.
+Deixe `py api.py` rodando em outro terminal, porque o servidor de desenvolvimento repassa as chamadas `/api` para ele.
+Quando terminar, `npm run build` atualiza a pasta `frontend/dist`, que é o que o app usa.
 
 ---
 
 ## Aviso
 
-Este é um projeto independente de fã, sem afiliação ou endosso da Blizzard Entertainment.
+Este é um projeto independente, feito por fã. Ele não tem ligação nem endosso da Blizzard Entertainment.
 World of Warcraft e Blizzard Entertainment são marcas comerciais ou registradas da Blizzard
-Entertainment, Inc. Os dados de leilões vêm da API Battle.net da Blizzard e estão sujeitos aos
-Termos de Uso da API de Desenvolvedores da Blizzard; o banco coletado fica só no seu computador e
-não faz parte deste repositório.
+Entertainment, Inc. Os dados de leilões vêm da API Battle.net da Blizzard e estão sujeitos aos Termos de
+Uso da API de Desenvolvedores da Blizzard. Os dados que você coleta ficam no seu computador e não fazem
+parte deste repositório.

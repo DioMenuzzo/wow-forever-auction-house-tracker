@@ -90,6 +90,19 @@ The first run also downloads every item's name and icon, which takes a few minut
 The longer it runs, the more the dashboard shows. Prices appear right away, estimated sales after the
 second snapshot (about an hour) and the 24h movers after about a day.
 
+#### Keep the computer on
+
+The collector only works while the computer is on and the control window is open. Gaps in collection
+have two effects:
+
+- **Prices stay correct**, but the charts will have no points for the hours the app was off.
+- **Sales aren't estimated across long gaps.** If more than 3 hours pass between two snapshots, the
+  collector can't tell which auctions sold and which expired, so it skips that interval. Best sellers
+  and gold traded will only reflect the hours the app was running.
+
+For continuous data, run the collector on a computer that stays on, such as a home PC. If you use a
+work computer, check whether you're allowed to leave a program running in the background.
+
 ---
 
 ## Settings (`.env`)
@@ -125,6 +138,22 @@ names are downloaded again (your price history stays):
 ```bash
 py -c "import sqlite3; c=sqlite3.connect('data/auctions.sqlite'); c.execute('DELETE FROM items'); c.commit()"
 ```
+
+### Moving your data to another computer
+
+All the history lives in one file, `data/auctions.sqlite`. To move it:
+
+1. On the old computer, **close the control window**. While the app runs, recent data can still be in
+   temporary files next to the database (`auctions.sqlite-wal` and `auctions.sqlite-shm`); closing the
+   app merges them into the main file.
+2. Copy the **`data` folder** and your **`.env` file**.
+3. On the new computer, install AH Forever as described above.
+4. Paste the `data` folder and the `.env` file into the project folder, next to `launcher.pyw`.
+5. Open the app. The dashboard shows the full history and the collector picks up where it left off.
+
+Your `.env` works on any computer, since the keys belong to your Battle.net account. **Don't collect on
+two computers at the same time:** each one builds its own history, and the two can't easily be merged
+later.
 
 ### Running without the launcher
 
@@ -200,6 +229,16 @@ npm run dev       # http://localhost:5173, reloads on every change
 
 Keep `py api.py` running in another terminal, since the development server forwards `/api` requests to it.
 When you're done, `npm run build` updates `frontend/dist`, which is what the app serves.
+
+---
+
+## Roadmap
+
+Ideas for future versions:
+
+- [ ] **Database cleanup:** keep hourly data for recent weeks and compact older history into one summary per day, so the database stays small and the "All" period stays fast
+- [ ] **Export and import buttons** in the control window, to move the collected history to another computer safely
+- [ ] **Price alerts:** get notified when an item drops below a price you choose
 
 ---
 

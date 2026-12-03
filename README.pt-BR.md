@@ -90,6 +90,19 @@ Na primeira vez ele também baixa o nome e o ícone de cada item, o que leva alg
 Quanto mais tempo ligado, mais o painel mostra. Os preços aparecem na hora, as vendas estimadas depois
 da segunda coleta (cerca de uma hora) e as altas e baixas de 24h depois de mais ou menos um dia.
 
+#### Deixe o computador ligado
+
+O coletor só funciona com o computador ligado e a janela de controle aberta. Os períodos sem coleta
+têm dois efeitos:
+
+- **Os preços continuam certos**, mas os gráficos ficam sem pontos nas horas em que o app estava desligado.
+- **As vendas não são estimadas em intervalos longos.** Se passarem mais de 3 horas entre duas coletas,
+  o coletor não consegue saber quais leilões foram vendidos e quais expiraram, então ele pula esse
+  intervalo. Os mais vendidos e o ouro movimentado vão refletir só as horas em que o app estava rodando.
+
+Para ter dados contínuos, deixe o coletor num computador que fique sempre ligado, como um PC de casa.
+Se for usar um computador do trabalho, confira se é permitido deixar um programa rodando em segundo plano.
+
 ---
 
 ## Configurações (`.env`)
@@ -125,6 +138,22 @@ para os nomes serem baixados de novo (o histórico de preços continua):
 ```bash
 py -c "import sqlite3; c=sqlite3.connect('data/auctions.sqlite'); c.execute('DELETE FROM items'); c.commit()"
 ```
+
+### Levando os dados para outro computador
+
+Todo o histórico fica num único arquivo, `data/auctions.sqlite`. Para levá-lo:
+
+1. No computador antigo, **feche a janela de controle**. Enquanto o app roda, dados recentes ainda
+   podem estar em arquivos temporários ao lado do banco (`auctions.sqlite-wal` e `auctions.sqlite-shm`);
+   ao fechar o app, tudo é juntado no arquivo principal.
+2. Copie a **pasta `data`** e o seu **arquivo `.env`**.
+3. No computador novo, instale o AH Forever como explicado acima.
+4. Cole a pasta `data` e o arquivo `.env` dentro da pasta do projeto, ao lado do `launcher.pyw`.
+5. Abra o app. O painel mostra todo o histórico e o coletor continua de onde parou.
+
+O seu `.env` funciona em qualquer computador, porque as chaves são da sua conta Battle.net. **Não colete
+em dois computadores ao mesmo tempo:** cada um cria o seu próprio histórico, e depois não dá para juntar
+os dois facilmente.
 
 ### Usando sem a janela de controle
 
@@ -199,6 +228,16 @@ npm run dev       # http://localhost:5173, recarrega a cada alteração
 
 Deixe `py api.py` rodando em outro terminal, porque o servidor de desenvolvimento repassa as chamadas `/api` para ele.
 Quando terminar, `npm run build` atualiza a pasta `frontend/dist`, que é o que o app usa.
+
+---
+
+## Objetivos futuros
+
+Ideias para as próximas versões:
+
+- [ ] **Limpeza do banco de dados:** manter os dados por hora das últimas semanas e resumir o histórico mais antigo em um registro por dia, para o banco continuar pequeno e o período "Tudo" continuar rápido
+- [ ] **Botões de exportar e importar** na janela de controle, para levar o histórico coletado para outro computador com segurança
+- [ ] **Alertas de preço:** receber um aviso quando um item ficar abaixo de um preço que você escolher
 
 ---
 
